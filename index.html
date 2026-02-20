@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Pomodoro Productivity App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#667eea,#764ba2);
+color:white;
+}
+
+.app{
+text-align:center;
+background:rgba(255,255,255,0.15);
+backdrop-filter:blur(15px);
+padding:40px;
+border-radius:20px;
+width:320px;
+}
+
+.time{
+font-size:40px;
+margin:20px 0;
+font-weight:bold;
+}
+
+input{
+padding:8px;
+border:none;
+border-radius:8px;
+width:100px;
+text-align:center;
+margin-bottom:15px;
+}
+
+button{
+padding:8px 15px;
+margin:5px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+background:white;
+color:#764ba2;
+font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<h2>⏳ Timer</h2>
+
+<input type="number" id="minutesInput" placeholder="Minutes" min="1">
+
+<div class="time" id="timeDisplay">00:00</div>
+
+<div>
+<button id="startBtn">Start</button>
+<button id="pauseBtn">Pause</button>
+<button id="resetBtn">Reset</button>
+</div>
+
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+
+let duration = 0;
+let timeLeft = 0;
+let interval = null;
+
+const timeDisplay = document.getElementById("timeDisplay");
+const minutesInput = document.getElementById("minutesInput");
+const startBtn = document.getElementById("startBtn");
+const pauseBtn = document.getElementById("pauseBtn");
+const resetBtn = document.getElementById("resetBtn");
+
+/* Ask notification permission */
+if ("Notification" in window) {
+Notification.requestPermission();
+}
+
+function updateDisplay(){
+let minutes = Math.floor(timeLeft / 60);
+let seconds = timeLeft % 60;
+timeDisplay.textContent =
+`${String(minutes).padStart(2,"0")}:${String(seconds).padStart(2,"0")}`;
+}
+
+function playSound(){
+const audio = new Audio("https://www.soundjay.com/misc/sounds/bell-ringing-05.mp3");
+audio.play();
+}
+
+function showNotification(){
+if(Notification.permission === "granted"){
+new Notification("⏰ Time's up! Take action!");
+}
+}
+
+function startTimer(){
+
+if(interval !== null) return;
+
+if(timeLeft === 0){
+let mins = parseInt(minutesInput.value);
+if(!mins || mins <= 0){
+alert("Enter valid minutes");
+return;
+}
+duration = mins * 60;
+timeLeft = duration;
+}
+
+interval = setInterval(()=>{
+if(timeLeft > 0){
+timeLeft--;
+updateDisplay();
+}else{
+clearInterval(interval);
+interval = null;
+playSound();
+showNotification();
+alert("⏰ Timer Completed!");
+}
+},1000);
+}
+
+function pauseTimer(){
+clearInterval(interval);
+interval = null;
+}
+
+function resetTimer(){
+clearInterval(interval);
+interval = null;
+timeLeft = 0;
+updateDisplay();
+}
+
+startBtn.addEventListener("click", startTimer);
+pauseBtn.addEventListener("click", pauseTimer);
+resetBtn.addEventListener("click", resetTimer);
+
+updateDisplay();
+
+});
+</script>
+
+</body>
+</html>
